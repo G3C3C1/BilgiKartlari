@@ -19,23 +19,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <TextView
-        android:id="@+id/tvCounter"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textSize="14sp"
-        android:gravity="center"
-        android:textColor="@color/text_secondary"
-        app:layout_constraintTop_toBottomOf="@id/tvTopicTitle"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
     <Button
         android:id="@+id/btnShuffle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:paddingHorizontal="20dp"
         android:paddingVertical="10dp"
         android:text="🔀 Rastgele Karıştır"
@@ -45,7 +33,7 @@
         android:background="@drawable/bg_button_shuffle"
         android:stateListAnimator="@null"
         android:textColor="@color/text_primary"
-        app:layout_constraintTop_toBottomOf="@id/tvCounter"
+        app:layout_constraintTop_toBottomOf="@id/tvTopicTitle"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -53,15 +41,14 @@
         android:id="@+id/cardContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="24dp"
+        android:layout_marginTop="16dp"
         android:background="@drawable/bg_card_front"
         android:elevation="12dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
         app:layout_constraintTop_toBottomOf="@id/btnShuffle"
-        app:layout_constraintBottom_toTopOf="@id/layoutButtons"
+        app:layout_constraintBottom_toTopOf="@id/layoutMarkButtons"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -88,13 +75,109 @@
 
     </FrameLayout>
 
+    <!-- Biliyorum / Bilmiyorum işaretleme butonları -->
+    <LinearLayout
+        android:id="@+id/layoutMarkButtons"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal"
+        android:weightSum="2"
+        app:layout_constraintBottom_toTopOf="@id/layoutStatsRow"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <Button
+            android:id="@+id/btnMarkUnknown"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:paddingVertical="12dp"
+            android:text="❌ Bilmiyorum"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:background="@drawable/bg_button_mark_unknown"
+            android:stateListAnimator="@null"
+            android:textColor="#F44336" />
+
+        <Button
+            android:id="@+id/btnMarkKnown"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:paddingVertical="12dp"
+            android:text="✅ Biliyorum"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:textSize="14sp"
+            android:background="@drawable/bg_button_mark_known"
+            android:stateListAnimator="@null"
+            android:textColor="#4CAF50" />
+
+    </LinearLayout>
+
+    <!-- Özet + sıfırlama: ✅ 18   ❌ 6   %75   🔄 Sıfırla -->
+    <LinearLayout
+        android:id="@+id/layoutStatsRow"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="18dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        app:layout_constraintBottom_toTopOf="@id/layoutButtons"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/tvStatsSummary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.05"
+            android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:id="@+id/tvBookmark"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:text="☆"
+            android:textSize="26sp"
+            android:textColor="@color/accent_orange"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Kartı kaydet"
+            android:foreground="?attr/selectableItemBackground" />
+
+        <TextView
+            android:id="@+id/btnResetStats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:padding="6dp"
+            android:text="🔄 Sıfırla"
+            android:textSize="12sp"
+            android:textColor="@color/text_muted"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground" />
+
+    </LinearLayout>
+
+    <!-- Alt gezinme: ← Geri   18 / 140   İleri → -->
     <LinearLayout
         android:id="@+id/layoutButtons"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:orientation="horizontal"
-        android:weightSum="2"
+        android:gravity="center_vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -104,7 +187,6 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginEnd="8dp"
             android:paddingVertical="14dp"
             android:text="‹  Geri"
             android:textAllCaps="false"
@@ -113,12 +195,21 @@
             android:stateListAnimator="@null"
             android:textColor="@color/text_primary" />
 
+        <TextView
+            android:id="@+id/tvCounter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="@color/text_secondary" />
+
         <Button
             android:id="@+id/btnNext"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
             android:paddingVertical="14dp"
             android:text="İleri  ›"
             android:textAllCaps="false"

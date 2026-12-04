@@ -8,6 +8,8 @@
     <color name="accent_green">#00D9A3</color>
     <color name="accent_orange">#FFA751</color>
     <color name="accent_blue">#4FACFE</color>
+    <color name="accent_teal">#3ED7C2</color>
+    <color name="progress_track">#2A2E45</color>
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#A0A3BD</color>
     <color name="text_muted">#6C6F93</color>
