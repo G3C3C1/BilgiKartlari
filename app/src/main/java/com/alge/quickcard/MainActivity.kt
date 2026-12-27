@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        applySystemBarInsets()
 
         showingParentTopics = savedInstanceState?.getString(STATE_SHOWING_PARENT_TOPIC)
         rvTopics = findViewById(R.id.rvTopics)

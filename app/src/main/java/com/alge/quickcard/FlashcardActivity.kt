@@ -39,6 +39,7 @@ class FlashcardActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_flashcard)
+        applySystemBarInsets()
 
         topicName = intent.getStringExtra("TOPIC") ?: "RANDOM"
         mode = intent.getStringExtra("MODE") ?: "NORMAL"

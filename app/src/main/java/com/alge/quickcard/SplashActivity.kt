@@ -13,6 +13,7 @@ class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
+        applySystemBarInsets()
 
         val logoContainer = findViewById<View>(R.id.logoContainer)
         val tvAppName = findViewById<View>(R.id.tvAppName)

@@ -50,7 +50,7 @@ class ExampleUnitTest {
         )
         assertTrue(CardRepository.cardsForTopic("Anadolu Türkiye Selçuklu Devleti").isNotEmpty())
         assertTrue(CardRepository.cardsForTopic("20. yüzyıl başlarında Osmanlı Devleti").isNotEmpty())
-        assertTrue(CardRepository.cardsForTopic("II. Dünya Savaşı").isEmpty())
+        assertTrue(CardRepository.cardsForTopic("II. Dünya Savaşı").isNotEmpty())
     }
 
     @Test
