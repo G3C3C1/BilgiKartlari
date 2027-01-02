@@ -2,7 +2,7 @@ package com.alge.quickcard
 
 import androidx.annotation.DrawableRes
 
-/** Konu listesindeki yıldızın içindeki simge ve konunun ekranda görünen adı. */
+/** Konu listesindeki mührün içindeki, döneme ait simge ve konunun ekranda görünen adı. */
 data class TopicStyle(
     val label: String? = null,
     @DrawableRes val icon: Int? = null,
@@ -11,18 +11,18 @@ data class TopicStyle(
 ) {
     companion object {
         private val styles = mapOf(
-            "İslamiyet öncesi Türk tarihi" to TopicStyle(icon = R.drawable.ic_topic_bow),
+            "İslamiyet öncesi Türk tarihi" to TopicStyle(icon = R.drawable.ic_topic_tamga), // runik harf / tamga
             "İlk Türk İslam devletleri" to TopicStyle(icon = R.drawable.ic_topic_crescent),
-            "Anadolu Türkiye Selçuklu Devleti" to TopicStyle(icon = R.drawable.ic_topic_gate),
-            CardTopic.OSMANLI_PARENT_NAME to TopicStyle(icon = R.drawable.ic_topic_crown),
+            "Anadolu Türkiye Selçuklu Devleti" to TopicStyle(icon = R.drawable.ic_topic_seljuk), // Selçuklu yıldızı
+            CardTopic.OSMANLI_PARENT_NAME to TopicStyle(icon = R.drawable.ic_topic_tugra), // tuğra
             "Osmanlı Devleti kültürü ve medeniyeti" to TopicStyle(icon = R.drawable.ic_topic_culture),
-            "Osmanlı Devleti kuruluş dönemi" to TopicStyle(icon = R.drawable.ic_topic_tent), // Söğüt
+            "Osmanlı Devleti kuruluş dönemi" to TopicStyle(icon = R.drawable.ic_topic_kayi), // Kayı boyu damgası
             "Osmanlı Devleti yükselme dönemi" to TopicStyle(icon = R.drawable.ic_topic_castle), // İstanbul'un fethi
             "Osmanlı Devleti duraklama dönemi" to TopicStyle(icon = R.drawable.ic_topic_hourglass),
-            "Osmanlı Devleti gerileme dönemi" to TopicStyle(icon = R.drawable.ic_topic_decline),
-            "Osmanlı Devleti dağılma dönemi" to TopicStyle(icon = R.drawable.ic_topic_puzzle),
-            "20. yüzyıl başlarında Osmanlı Devleti" to TopicStyle(icon = R.drawable.ic_topic_train), // Hicaz Demiryolu dönemi
-            "Mondros Ateşkes Antlaşması ve ilk işgaller" to TopicStyle(icon = R.drawable.ic_topic_anchor), // antlaşma bir zırhlıda imzalandı
+            "Osmanlı Devleti gerileme dönemi" to TopicStyle(icon = R.drawable.ic_topic_tulip), // Lale Devri
+            "Osmanlı Devleti dağılma dönemi" to TopicStyle(icon = R.drawable.ic_topic_script), // Tanzimat Fermanı
+            "20. yüzyıl başlarında Osmanlı Devleti" to TopicStyle(icon = R.drawable.ic_topic_train), // Hicaz Demiryolu
+            "Mondros Ateşkes Antlaşması ve ilk işgaller" to TopicStyle(icon = R.drawable.ic_topic_anchor), // bir zırhlıda imzalandı
             "Milli Mücadele hazırlık dönemi" to TopicStyle(icon = R.drawable.ic_topic_ship), // Bandırma Vapuru
             "I. TBMM dönemi ve gelişmeler" to TopicStyle(icon = R.drawable.ic_topic_parliament),
             "Milli Mücadele muharebe dönemi" to TopicStyle(icon = R.drawable.ic_topic_swords),
