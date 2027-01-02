@@ -1,10 +1,8 @@
 package com.alge.quickcard
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.Matrix
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
@@ -17,7 +15,7 @@ import kotlin.math.sin
 /*
  * Tarih teması: İznik çinisi.
  * Temel motif, iki karenin üst üste binmesiyle oluşan sekiz köşeli Selçuklu yıldızıdır.
- * Yıldızlar yan yana dizilince aralarında haç biçimli karolar kalır (yıldız-haç çini düzeni).
+ * Ana ekranın üstündeki atlı sahnesi HeroScene.kt içindedir.
  */
 object Ornament {
     const val CARD_RADIUS_DP = 18f
@@ -48,50 +46,31 @@ private fun Context.paint(color: Int, stroke: Float = 0f) = Paint(Paint.ANTI_ALI
     }
 }
 
-/** Yavaşça kayan yıldız-haç çini döşemesi ve arada parlayan yıldızlar. */
-class BackgroundPattern(context: Context, private val w: Float, private val h: Float) {
+/**
+ * Zemin tek renktir; yalnızca üst kısımda soluk tepeler ağır ağır akar.
+ * Ana ekranda üstte [HeroSceneView] olduğu için orada hiçbir şey çizilmez.
+ */
+class BackgroundPattern(context: Context, private val w: Float, h: Float, private val home: Boolean) {
 
     private val d = context.resources.displayMetrics.density
-    private val size = (92 * d).toInt().coerceAtLeast(8)
-    private val matrix = Matrix()
-    private val shader: BitmapShader
-    private val tilePaint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val glint = context.paint(R.color.glint)
-    private val glintStar = Ornament.star(0f, 0f, size / 2f)
+    private val land = Landscape(context)
+    private val ground = context.paint(R.color.bg)
+    private val fade = Paint()
+    private val base = minOf(h * 0.3f, 210 * d)
 
     init {
-        val s = size.toFloat()
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bitmap)
-        c.drawPath(Ornament.star(s / 2, s / 2, s / 2), context.paint(R.color.tile_fill))
-        c.drawPath(Ornament.star(s / 2, s / 2, s / 2), context.paint(R.color.tile_line, 1.2f * d))
-        c.drawPath(Ornament.star(s / 2, s / 2, s * 0.24f), context.paint(R.color.tile_line, 1f * d))
-        shader = BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-        tilePaint.shader = shader
+        // Tepeler aşağı doğru zemin renginde erir.
+        val bg = ground.color
+        fade.shader = LinearGradient(0f, base - 80 * d, 0f, base, bg and 0x00FFFFFF, bg, Shader.TileMode.CLAMP)
     }
 
     fun draw(canvas: Canvas, seconds: Float) {
-        val shift = seconds * 4f * d % size
-        matrix.setTranslate(-shift, -shift)
-        shader.setLocalMatrix(matrix)
-        canvas.drawRect(0f, 0f, w, h, tilePaint)
-
-        // Her an birkaç yıldız sırayla hafifçe ışıldar.
-        val columns = (w / size).toInt() + 2
-        val rows = (h / size).toInt() + 2
-        for (i in 0 until 5) {
-            val clock = seconds / 4f + i * 0.2f
-            val round = clock.toInt()
-            val t = clock - round
-            val pick = ((round * 31 + i * 17) * 2654435761L ushr 7).toInt() and 0x7fffffff
-            val x = (pick % columns + 0.5f) * size - shift
-            val y = (pick / columns % rows + 0.5f) * size - shift
-            glint.alpha = (sin(t * PI) * 38).toInt()
-            canvas.save()
-            canvas.translate(x, y)
-            canvas.drawPath(glintStar, glint)
-            canvas.restore()
-        }
+        if (home) return
+        canvas.save()
+        canvas.scale(d, d)
+        land.drawQuietHills(canvas, w / d, base / d, seconds)
+        canvas.restore()
+        canvas.drawRect(0f, base - 80 * d, w, base + d, fade)
     }
 }
 
@@ -103,7 +82,7 @@ class CardFace(context: Context, private val w: Float, private val h: Float, fro
     private val gold = context.paint(R.color.card_gold, 1.6f * d)
     private val line = context.paint(if (front) R.color.card_front_line else R.color.card_back_line, 1f * d)
     private val watermark = context.paint(if (front) R.color.card_front_mark else R.color.card_back_mark, 1.4f * d)
-    private val cornerFill = context.paint(if (front) R.color.coral else R.color.bg)
+    private val cornerFill = context.paint(if (front) R.color.coral else R.color.navy)
     private val cornerCore = context.paint(R.color.card_gold)
     private val corners: List<Path>
     private val cores: List<Path>
@@ -153,7 +132,7 @@ class LogoMark(context: Context, w: Float, h: Float) {
     private val cx = w / 2
     private val cy = h / 2
     private val r = minOf(w, h) * 0.44f
-    private val fills = listOf(context.paint(R.color.accent), context.paint(R.color.glaze))
+    private val fills = listOf(context.paint(R.color.accent), context.paint(R.color.navy))
     private val core = context.paint(R.color.coral)
     private val joint = context.paint(R.color.bg, 2f * d)
     private val outline = context.paint(R.color.gold, 3f * d)
@@ -208,10 +187,10 @@ class StampMark(context: Context) {
 
     private val d = context.resources.displayMetrics.density
     private val knownFill = context.paint(R.color.known)
-    private val unknownFill = context.paint(R.color.unknown)
+    private val unknownFill = context.paint(R.color.coral)
     private val ring = context.paint(R.color.gold, 3f * d)
     private val knownText = text(context, R.color.on_known)
-    private val unknownText = text(context, R.color.on_unknown)
+    private val unknownText = text(context, R.color.glaze)
 
     private fun text(context: Context, color: Int) = context.paint(color).apply {
         textAlign = Paint.Align.CENTER

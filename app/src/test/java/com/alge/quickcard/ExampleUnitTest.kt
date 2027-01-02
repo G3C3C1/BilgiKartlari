@@ -168,10 +168,9 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun everyTopicHasItsOwnStarContent() {
+    fun everyTopicHasAnIcon() {
         (CardRepository.topics + CardRepository.mainTopics).forEach { topic ->
-            val style = TopicStyle.of(topic.name)
-            assertTrue(topic.name, style.icon != null || style.label!!.length > 1)
+            assertNotNull(topic.name, TopicStyle.of(topic.name).icon)
         }
     }
 }

@@ -32,8 +32,6 @@ class TopicAdapter(
         val tvTopicName: TextView = itemView.findViewById(R.id.tvTopicName)
         val tvTopicCount: TextView = itemView.findViewById(R.id.tvTopicCount)
         val emblem: EmblemView = itemView.findViewById(R.id.emblem)
-        val railTop: View? = itemView.findViewById(R.id.railTop)
-        val railBottom: View? = itemView.findViewById(R.id.railBottom)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TopicViewHolder {
@@ -50,8 +48,6 @@ class TopicAdapter(
             if (row.showKnown && row.known > 0) "${row.count} kart, ${row.known} öğrenildi" else "${row.count} kart"
         val ratio = if (row.total == 0) 0f else row.known / row.total.toFloat()
         holder.emblem.bind(style.label, style.icon, ratio, animate = true)
-        holder.railTop?.visibility = if (position == 0) View.INVISIBLE else View.VISIBLE
-        holder.railBottom?.visibility = if (position == rows.lastIndex) View.INVISIBLE else View.VISIBLE
         holder.itemView.setOnClickListener { onClick(row.name) }
     }
 

@@ -16,9 +16,8 @@ import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
 
-    // İletişim bilgileri res/values/strings.xml içinde; Instagram boş bırakılırsa gösterilmez.
+    // İletişim adresi res/values/strings.xml içinde.
     private val iletisimEmail by lazy { getString(R.string.contact_email) }
-    private val instagramKullaniciAdi by lazy { getString(R.string.contact_instagram) }
 
     private var selectedMode = "NORMAL" // NORMAL, KNOWN, UNKNOWN, SAVED, DUE
     private var showingParentTopics: String? = null
@@ -198,19 +197,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showContactDialog() {
-        val secenekler = buildList {
-            add("E-posta gönder\n$iletisimEmail")
-            if (instagramKullaniciAdi.isNotBlank()) add("Instagram'da takip et\n@$instagramKullaniciAdi")
-        }.toTypedArray()
-
         AlertDialog.Builder(this)
             .setTitle("Bize ulaşın")
-            .setItems(secenekler) { _, which ->
-                when (which) {
-                    0 -> sendEmail()
-                    1 -> openInstagram()
-                }
-            }
+            .setMessage("Öneri ve hata bildirimlerini e-posta ile iletebilirsin.\n\n$iletisimEmail")
+            .setPositiveButton("E-posta gönder") { _, _ -> sendEmail() }
             .setNegativeButton("Kapat", null)
             .show()
     }
@@ -224,18 +214,6 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         } catch (e: Exception) {
             Toast.makeText(this, "E-posta uygulaması bulunamadı", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun openInstagram() {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("instagram://user?username=$instagramKullaniciAdi")))
-        } catch (e: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/$instagramKullaniciAdi")))
-            } catch (e: Exception) {
-                Toast.makeText(this, "Instagram açılamadı", Toast.LENGTH_SHORT).show()
-            }
         }
     }
 
