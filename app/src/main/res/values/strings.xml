@@ -2,4 +2,6 @@
     <string name="app_name">Bilgi Kartları</string>
     <string name="brand_name">QuickCard</string>
     <string name="brand_tagline">KPSS Tarih bilgi kartları</string>
+    <string name="contact_email">alge@gmail.com</string>
+    <string name="contact_instagram" translatable="false">gececi.yusuf</string>
 </resources>

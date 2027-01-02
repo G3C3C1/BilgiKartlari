@@ -24,7 +24,7 @@ KPSS Tarih için çevrimdışı bilgi kartı uygulaması. Android, Kotlin, XML l
 | `SystemBarInsets.kt` | Arka planı tam ekran yapar, `contentRoot` içeriğini sistem çubuklarının dışında tutar |
 | `cards/*.kt` | Konu başına bir `object`: `cards` listesi ve `topic` |
 
-Arayüz: `app/src/main/res/layout/` (`activity_splash`, `activity_main`, `activity_flashcard`, `item_topic`), yatay kart ekranı `layout-land/`, renkler `values/colors.xml`, buton biçimleri `values/styles.xml`, fontlar `font/` (başlık: Rakkas + eklenmiş "İ", metin: Alegreya). Ekran metinlerinin çoğu Kotlin ve layout içine yazılı; `strings.xml` uygulama adı ile ekrandaki marka adını tutuyor. Font ve ikon lisansları `licenses/` içinde.
+Arayüz: `app/src/main/res/layout/` (`activity_splash`, `activity_main`, `activity_flashcard`, `item_topic`), yatay kart ekranı `layout-land/`, renkler `values/colors.xml`, buton biçimleri `values/styles.xml`, fontlar `font/` (başlık: Rakkas + eklenmiş "İ", metin: Alegreya). Ekran metinlerinin çoğu Kotlin ve layout içine yazılı; `strings.xml` uygulama adını, ekrandaki marka adını ve iletişim bilgilerini tutuyor. Font ve ikon lisansları `licenses/` içinde.
 
 ## Vatandaşlık uygulamasıyla ortaklık
 
@@ -68,6 +68,6 @@ Tekrar aralıkları: 1, 3, 7, 14, 30, 60 gün. Bilinmeyen kart 1 güne döner.
 
 ## Bilinen eksikler
 
-- İletişim maili (`MainActivity`) doğrulanmalı.
+- İletişim maili (`values/strings.xml`) doğrulanmalı.
 - Ad tutarsız: "Bilgi Kartları" ve "QuickCard".
 - Gizlilik politikası sayfası yok.
