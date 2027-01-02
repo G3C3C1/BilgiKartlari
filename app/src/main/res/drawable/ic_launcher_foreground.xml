@@ -1,47 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Arka kart çerçevesi -->
-    <item
-        android:width="70dp"
-        android:height="54dp"
-        android:gravity="center">
-        <rotate
-            android:fromDegrees="-9"
-            android:toDegrees="-9"
-            android:pivotX="50%"
-            android:pivotY="50%">
-            <shape android:shape="rectangle">
-                <solid android:color="#00000000" />
-                <stroke android:width="2dp" android:color="#D9D9E3" />
-                <corners android:radius="14dp" />
-            </shape>
-        </rotate>
-    </item>
-
-    <!-- Ön kart çerçevesi -->
-    <item
-        android:width="70dp"
-        android:height="54dp"
-        android:gravity="center">
-        <rotate
-            android:fromDegrees="8"
-            android:toDegrees="8"
-            android:pivotX="50%"
-            android:pivotY="50%">
-            <shape android:shape="rectangle">
-                <solid android:color="#00000000" />
-                <stroke android:width="2.5dp" android:color="#7C6FF0" />
-                <corners android:radius="14dp" />
-            </shape>
-        </rotate>
-    </item>
-
-    <!-- Ortadaki büyük sarı şimşek -->
-    <item
-        android:width="40dp"
-        android:height="40dp"
-        android:gravity="center"
-        android:drawable="@drawable/ic_bolt" />
-
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#35B5AC"
+        android:pathData="M54.00,54.00 L45.21,32.79 L54.00,24.00 L62.79,32.79 Z" />
+    <path
+        android:fillColor="#F5F3EC"
+        android:pathData="M54.00,54.00 L62.79,32.79 L75.21,32.79 L75.21,45.21 Z" />
+    <path
+        android:fillColor="#35B5AC"
+        android:pathData="M54.00,54.00 L75.21,45.21 L84.00,54.00 L75.21,62.79 Z" />
+    <path
+        android:fillColor="#F5F3EC"
+        android:pathData="M54.00,54.00 L75.21,62.79 L75.21,75.21 L62.79,75.21 Z" />
+    <path
+        android:fillColor="#35B5AC"
+        android:pathData="M54.00,54.00 L62.79,75.21 L54.00,84.00 L45.21,75.21 Z" />
+    <path
+        android:fillColor="#F5F3EC"
+        android:pathData="M54.00,54.00 L45.21,75.21 L32.79,75.21 L32.79,62.79 Z" />
+    <path
+        android:fillColor="#35B5AC"
+        android:pathData="M54.00,54.00 L32.79,62.79 L24.00,54.00 L32.79,45.21 Z" />
+    <path
+        android:fillColor="#F5F3EC"
+        android:pathData="M54.00,54.00 L32.79,45.21 L32.79,32.79 L45.21,32.79 Z" />
+    <path
+        android:strokeColor="#E0B560"
+        android:strokeWidth="1.6"
+        android:pathData="M54.00,21.00 L63.67,30.66 L77.33,30.67 L77.34,44.33 L87.00,54.00 L77.34,63.67 L77.33,77.33 L63.67,77.34 L54.00,87.00 L44.33,77.34 L30.67,77.33 L30.66,63.67 L21.00,54.00 L30.66,44.33 L30.67,30.67 L44.33,30.66 Z" />
+    <path
+        android:fillColor="#D1432F"
+        android:pathData="M54.00,42.00 L57.51,45.51 L62.49,45.51 L62.49,50.49 L66.00,54.00 L62.49,57.51 L62.49,62.49 L57.51,62.49 L54.00,66.00 L50.49,62.49 L45.51,62.49 L45.51,57.51 L42.00,54.00 L45.51,50.49 L45.51,45.51 L50.49,45.51 Z" />
+</vector>

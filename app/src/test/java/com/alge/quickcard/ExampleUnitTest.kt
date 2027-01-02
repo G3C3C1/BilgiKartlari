@@ -166,4 +166,12 @@ class ExampleUnitTest {
 
         assertEquals(expected, ReviewScheduler.dueAtMillis(now, 1))
     }
+
+    @Test
+    fun everyTopicHasItsOwnStarContent() {
+        (CardRepository.topics + CardRepository.mainTopics).forEach { topic ->
+            val style = TopicStyle.of(topic.name)
+            assertTrue(topic.name, style.icon != null || style.label!!.length > 1)
+        }
+    }
 }

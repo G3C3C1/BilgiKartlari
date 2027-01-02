@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="radius_button">14dp</dimen>
+    <dimen name="radius_chip">20dp</dimen>
+    <dimen name="card_text_inset">66dp</dimen>
+    <dimen name="card_bookmark_margin">34dp</dimen>
+    <dimen name="card_hint_margin">38dp</dimen>
+    <dimen name="stamp_size">230dp</dimen>
+</resources>
