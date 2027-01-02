@@ -1,11 +1,11 @@
 package com.alge.quickcard
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Shader
+import android.graphics.RectF
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import kotlin.math.PI
@@ -13,28 +13,33 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /*
- * Tarih teması: İznik çinisi.
- * Temel motif, iki karenin üst üste binmesiyle oluşan sekiz köşeli Selçuklu yıldızıdır.
- * Ana ekranın üstündeki resim HeroScene.kt içindedir.
+ * Tarih teması: Vatandaşlık uygulamasıyla aynı giyoş (banknot deseni) dili, altın ve lacivert renklerle.
+ * Ana ekranın üstündeki portreli sahne HeroScene.kt içindedir.
  */
 object Ornament {
-    const val CARD_RADIUS_DP = 18f
+    const val CARD_RADIUS_DP = 8f
 
-    /** İç köşelerin dış köşelere oranı (iki karenin kesişimi). */
-    private const val INNER = 0.7654f
+    /** Kenarı tırtıklı mühür biçimi. */
+    fun emblemPath(cx: Float, cy: Float, r: Float): Path =
+        wave(cx, cy, r * 0.965f, r * 0.035f, 24, -PI / 2)
 
-    fun star(cx: Float, cy: Float, r: Float, turn: Float = 0f): Path = Path().apply {
-        for (i in 0 until 16) {
-            val radius = if (i % 2 == 0) r else r * INNER
-            val a = -PI / 2 + i * PI / 8 + turn
-            val x = cx + radius * cos(a).toFloat()
-            val y = cy + radius * sin(a).toFloat()
+    /** [k] dalgalı kapalı eğri: yarıçap = base + amp * sin(k * açı + faz). */
+    fun wave(cx: Float, cy: Float, base: Float, amp: Float, k: Int, phase: Double): Path = Path().apply {
+        val steps = k * 16
+        for (i in 0 until steps) {
+            val a = i * 2 * PI / steps - PI / 2
+            val r = base + amp * sin(k * a + phase).toFloat()
+            val x = cx + r * cos(a).toFloat()
+            val y = cy + r * sin(a).toFloat()
             if (i == 0) moveTo(x, y) else lineTo(x, y)
         }
         close()
     }
 
-    fun emblemPath(cx: Float, cy: Float, r: Float): Path = star(cx, cy, r)
+    /** İç içe geçen dalgalardan giyoş rozeti. */
+    fun rosette(cx: Float, cy: Float, r: Float): List<Path> =
+        (0 until 8).map { wave(cx, cy, r * 0.72f, r * 0.28f, 9, it * PI / 4) } +
+            (0 until 6).map { wave(cx, cy, r * 0.33f, r * 0.13f, 6, it * PI / 3) }
 }
 
 private fun Context.paint(color: Int, stroke: Float = 0f) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -42,180 +47,162 @@ private fun Context.paint(color: Int, stroke: Float = 0f) = Paint(Paint.ANTI_ALI
     if (stroke > 0f) {
         style = Paint.Style.STROKE
         strokeWidth = stroke
-        strokeJoin = Paint.Join.MITER
+        strokeJoin = Paint.Join.ROUND
     }
 }
 
-/**
- * Zemin tek renktir; yalnızca üst kısımda soluk tepeler ağır ağır akar.
- * Ana ekranda üstte [HeroSceneView] resmi olduğu için orada hiçbir şey çizilmez.
- */
+/** Ekranın üstünde ağır ağır dalgalanan giyoş şeridi. Ana ekranda bunu [HeroSceneView] çizer. */
 class BackgroundPattern(context: Context, private val w: Float, h: Float, private val home: Boolean) {
 
     private val d = context.resources.displayMetrics.density
-    private val hill = context.paint(R.color.scene_far)
-    private val ridge = Path()
-    private val ground = context.paint(R.color.bg)
-    private val fade = Paint()
-    private val base = minOf(h * 0.3f, 210 * d)
-
-    init {
-        // Tepeler aşağı doğru zemin renginde erir.
-        val bg = ground.color
-        fade.shader = LinearGradient(0f, base - 80 * d, 0f, base, bg and 0x00FFFFFF, bg, Shader.TileMode.CLAMP)
-    }
+    private val line = context.paint(R.color.guilloche, 0.9f * d)
+    private val centre = minOf(h * 0.17f, 150 * d)
+    private val steps = 72
+    private val points = FloatArray(steps * 4)
 
     fun draw(canvas: Canvas, seconds: Float) {
         if (home) return
-        ridge.rewind()
-        ridge.moveTo(0f, base)
-        var x = 0f
-        while (x <= w + 8 * d) {
-            val a = (x / d + seconds * 4) / 210 * 2 * PI
-            val lift = 46 + 20 * (0.65 * sin(a) + 0.35 * sin(a * 0.43 + 1.3))
-            ridge.lineTo(x, base - lift.toFloat() * d)
-            x += 8 * d
+        for (i in 0 until LINES) {
+            val p = i / LINES.toFloat()
+            var px = 0f
+            var py = y(0f, p, seconds)
+            for (s in 1..steps) {
+                val x = w * s / steps
+                val y = y(s / steps.toFloat(), p, seconds)
+                val o = (s - 1) * 4
+                points[o] = px; points[o + 1] = py; points[o + 2] = x; points[o + 3] = y
+                px = x; py = y
+            }
+            canvas.drawLines(points, line)
         }
-        ridge.lineTo(w + 8 * d, base)
-        ridge.close()
-        canvas.drawPath(ridge, hill)
-        canvas.drawRect(0f, base - 80 * d, w, base + d, fade)
+    }
+
+    private fun y(u: Float, p: Float, t: Float): Float {
+        val envelope = 46 + 26 * sin(2 * PI * (u * 0.9 + t * 0.018))
+        val weave = sin(2 * PI * (u * 1.6 + p) + t * 0.22)
+        val drift = 24 * sin(2 * PI * (u * 0.7 - t * 0.012))
+        return centre + ((envelope * weave + drift) * d).toFloat()
+    }
+
+    private companion object {
+        const val LINES = 18
     }
 }
 
-/** Soru yüzü sırlı beyaz, cevap yüzü firuze; ikisinde de tezhip çerçevesi ve köşe yıldızları var. */
+/** Soru yüzü beyaz belge, cevap yüzü lacivert; ikisinde de giyoş rozeti ve çift çerçeve var. */
 class CardFace(context: Context, private val w: Float, private val h: Float, front: Boolean) {
 
     private val d = context.resources.displayMetrics.density
     private val ground = context.paint(if (front) R.color.card_front else R.color.card_back)
-    private val gold = context.paint(R.color.card_gold, 1.6f * d)
-    private val line = context.paint(if (front) R.color.card_front_line else R.color.card_back_line, 1f * d)
-    private val watermark = context.paint(if (front) R.color.card_front_mark else R.color.card_back_mark, 1.4f * d)
-    private val cornerFill = context.paint(if (front) R.color.coral else R.color.navy)
-    private val cornerCore = context.paint(R.color.card_gold)
-    private val corners: List<Path>
-    private val cores: List<Path>
-    private val frame = Path()
-    private val marks: List<Path>
+    private val mark = context.paint(if (front) R.color.card_front_mark else R.color.card_back_mark, 0.9f * d)
+    private val line = context.paint(if (front) R.color.card_front_line else R.color.card_back_line, 1.2f * d)
+    private val rosette = Ornament.rosette(w / 2, h / 2, minOf(w, h) * 0.44f)
+    private val border = (0 until 3).map { wavyFrame(it * 2 * PI / 3) }
+    private val inner = RectF(24 * d, 24 * d, w - 24 * d, h - 24 * d)
 
-    init {
-        val outer = 12 * d
-        val r = 15 * d
-        val spots = listOf(
-            outer + r to outer + r, w - outer - r to outer + r,
-            outer + r to h - outer - r, w - outer - r to h - outer - r
-        )
-        corners = spots.map { (x, y) -> Ornament.star(x, y, r) }
-        cores = spots.map { (x, y) -> Ornament.star(x, y, r * 0.42f) }
-
-        // Çerçeve köşe yıldızlarında kesilir.
-        val near = outer + r
-        val gap = outer + 2 * r + 4 * d
-        for (inset in listOf(near - 3 * d, near + 3 * d)) {
-            frame.moveTo(gap, inset); frame.lineTo(w - gap, inset)
-            frame.moveTo(gap, h - inset); frame.lineTo(w - gap, h - inset)
-            frame.moveTo(inset, gap); frame.lineTo(inset, h - gap)
-            frame.moveTo(w - inset, gap); frame.lineTo(w - inset, h - gap)
+    /** Kenar boyunca örülen dalgalı çerçeve; dalga sayısı kenara tam bölünür. */
+    private fun wavyFrame(phase: Double) = Path().apply {
+        val m = 16 * d
+        val amp = 3.2f * d
+        val step = 2 * d
+        fun edge(length: Float, place: (Float, Float) -> Unit) {
+            val waves = (length / (14 * d)).toInt().coerceAtLeast(1)
+            var s = 0f
+            while (s <= length) {
+                place(s, amp * sin(2 * PI * waves * s / length + phase).toFloat())
+                s += step
+            }
         }
-
-        val big = minOf(w, h) * 0.36f
-        marks = listOf(1f, 0.82f, 0.46f).map { Ornament.star(w / 2, h / 2, big * it) }
+        fun side(length: Float, point: (Float, Float) -> Pair<Float, Float>) {
+            var first = true
+            edge(length) { s, o ->
+                val (x, y) = point(s, o)
+                if (first) moveTo(x, y) else lineTo(x, y)
+                first = false
+            }
+        }
+        side(w - 2 * m) { s, o -> m + s to m + o }
+        side(h - 2 * m) { s, o -> w - m + o to m + s }
+        side(w - 2 * m) { s, o -> m + s to h - m + o }
+        side(h - 2 * m) { s, o -> m + o to m + s }
     }
 
     fun draw(canvas: Canvas) {
         canvas.drawRect(0f, 0f, w, h, ground)
-        marks.forEach { canvas.drawPath(it, watermark) }
-        canvas.drawPath(frame, gold)
-        corners.forEach {
-            canvas.drawPath(it, cornerFill)
-            canvas.drawPath(it, line)
-        }
-        cores.forEach { canvas.drawPath(it, cornerCore) }
+        rosette.forEach { canvas.drawPath(it, mark) }
+        border.forEach { canvas.drawPath(it, line) }
+        canvas.drawRect(inner, line)
     }
 }
 
-/** Sekiz çini parçası uçuşarak yıldızı kurar, ardından altın kontur çekilir. */
+/** Altın giyoş rozeti çizgi çizgi işlenir, ardından önünde portre belirir. */
 class LogoMark(context: Context, w: Float, h: Float) {
 
     private val d = context.resources.displayMetrics.density
     private val cx = w / 2
     private val cy = h / 2
-    private val r = minOf(w, h) * 0.44f
-    private val fills = listOf(context.paint(R.color.accent), context.paint(R.color.navy))
-    private val core = context.paint(R.color.coral)
-    private val joint = context.paint(R.color.bg, 2f * d)
-    private val outline = context.paint(R.color.gold, 3f * d)
-    private val outlinePath = Ornament.star(cx, cy, r + 5 * d)
-    private val corePath = Ornament.star(0f, 0f, r * 0.42f)
-    private val measure = android.graphics.PathMeasure(outlinePath, false)
+    private val r = minOf(w, h) * 0.48f
+    private val line = context.paint(R.color.gold, 1.1f * d)
+    private val measures = Ornament.rosette(cx, cy, r).map { android.graphics.PathMeasure(it, true) }
     private val segment = Path()
-
-    /** Merkezden çıkan, ucu yıldız köşesi olan tek parça (yukarı bakar). */
-    private val shard = Path().apply {
-        val a = PI / 8
-        val ix = (r * 0.7654f * sin(a)).toFloat()
-        val iy = (r * 0.7654f * cos(a)).toFloat()
-        moveTo(0f, 0f); lineTo(-ix, -iy); lineTo(0f, -r); lineTo(ix, -iy); close()
+    private val portrait = BitmapFactory.decodeResource(context.resources, R.drawable.hero)
+    private val portraitPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val place = RectF().apply {
+        val width = r * 1.72f
+        val height = width * portrait.height / portrait.width
+        set(cx - width / 2, cy + r - height, cx + width / 2, cy + r)
     }
 
     fun draw(canvas: Canvas, t: Float) {
-        for (i in 0 until 8) {
-            val local = ((t - i * 0.045f) / 0.45f).coerceIn(0f, 1f)
-            val ease = 1f - (1f - local) * (1f - local) * (1f - local)
-            canvas.save()
-            canvas.translate(cx, cy)
-            canvas.rotate(i * 45f + (1f - ease) * 110f)
-            canvas.translate(0f, -(1f - ease) * r * 0.7f)
-            val paint = fills[i % 2]
-            paint.alpha = (ease * 255).toInt()
-            joint.alpha = (ease * 255).toInt()
-            canvas.drawPath(shard, paint)
-            canvas.drawPath(shard, joint)
-            canvas.restore()
+        measures.forEachIndexed { i, m ->
+            val local = ((t - i * 0.02f) / 0.5f).coerceIn(0f, 1f)
+            val ease = local * local * (3 - 2 * local)
+            if (ease > 0f) {
+                segment.rewind()
+                m.getSegment(0f, m.length * ease, segment, true)
+                canvas.drawPath(segment, line)
+            }
         }
-        val pop = ((t - 0.66f) / 0.2f).coerceIn(0f, 1f)
-        if (pop > 0f) {
-            canvas.save()
-            canvas.translate(cx, cy)
-            canvas.scale(pop, pop)
-            canvas.rotate((1f - pop) * 90f)
-            canvas.drawPath(corePath, core)
-            canvas.restore()
-        }
-        val trace = ((t - 0.55f) / 0.45f).coerceIn(0f, 1f)
-        if (trace > 0f) {
-            segment.rewind()
-            measure.getSegment(0f, measure.length * trace, segment, true)
-            canvas.drawPath(segment, outline)
+        val show = ((t - 0.45f) / 0.4f).coerceIn(0f, 1f)
+        if (show > 0f) {
+            portraitPaint.alpha = (show * 255).toInt()
+            canvas.drawBitmap(portrait, null, place, portraitPaint)
         }
     }
 }
 
-/** Mum mühür gibi dolu yıldız; bilinen kart firuze, tekrar edilecek kart mercan. */
+/** Lastik damga: çift çerçeveli, hafif eğik. Bilinen kart lacivert, tekrar edilecek kart al. */
 class StampMark(context: Context) {
 
     private val d = context.resources.displayMetrics.density
-    private val knownFill = context.paint(R.color.known)
-    private val unknownFill = context.paint(R.color.coral)
-    private val ring = context.paint(R.color.gold, 3f * d)
-    private val knownText = text(context, R.color.on_known)
-    private val unknownText = text(context, R.color.glaze)
+    private val backing = context.paint(R.color.card_front).apply { alpha = 248 }
+    private val known = inks(context, R.color.known)
+    private val unknown = inks(context, R.color.unknown_edge)
 
-    private fun text(context: Context, color: Int) = context.paint(color).apply {
-        textAlign = Paint.Align.CENTER
-        typeface = ResourcesCompat.getFont(context, R.font.display)
-    }
+    private class Inks(val thick: Paint, val thin: Paint, val text: Paint)
 
-    fun draw(canvas: Canvas, w: Float, h: Float, known: Boolean) {
-        val r = minOf(w, h) / 2f - 4 * d
+    private fun inks(context: Context, color: Int) = Inks(
+        context.paint(color, 5f * d),
+        context.paint(color, 1.6f * d),
+        context.paint(color).apply {
+            textAlign = Paint.Align.CENTER
+            typeface = ResourcesCompat.getFont(context, R.font.display)
+        }
+    )
+
+    fun draw(canvas: Canvas, w: Float, h: Float, isKnown: Boolean) {
+        val ink = if (isKnown) known else unknown
+        val box = RectF(14 * d, h / 2 - w * 0.2f, w - 14 * d, h / 2 + w * 0.2f)
+        ink.text.textSize = w * 0.2f
         canvas.save()
-        canvas.rotate(-10f, w / 2, h / 2)
-        canvas.drawPath(Ornament.star(w / 2, h / 2, r), if (known) knownFill else unknownFill)
-        canvas.drawPath(Ornament.star(w / 2, h / 2, r * 0.9f), ring)
-        val p = if (known) knownText else unknownText
-        p.textSize = w * 0.165f
+        canvas.rotate(-13f, w / 2, h / 2)
+        canvas.drawRoundRect(box, 10 * d, 10 * d, backing)
+        canvas.drawRoundRect(box, 10 * d, 10 * d, ink.thick)
+        box.inset(8 * d, 8 * d)
+        canvas.drawRoundRect(box, 5 * d, 5 * d, ink.thin)
         canvas.drawText(
-            if (known) "Bildim" else "Tekrar", w / 2, h / 2 - (p.ascent() + p.descent()) / 2, p
+            if (isKnown) "Bildim" else "Tekrar",
+            w / 2, h / 2 - (ink.text.ascent() + ink.text.descent()) / 2, ink.text
         )
         canvas.restore()
     }

@@ -7,51 +7,62 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
 import android.util.AttributeSet
-import android.view.Choreographer
 import android.view.View
 import androidx.core.content.ContextCompat
-import kotlin.math.exp
-import kotlin.math.sin
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 /**
- * Ana ekranın arkasındaki tarihî resim (`drawable-nodpi/hero.webp`).
- * Resim çok yavaş yaklaşıp uzaklaşır, [SWAYS] içindeki bölgeler rüzgârda hafifçe oynar
- * ve aşağı doğru zemin rengine karışır.
- *
- * Resim değişirse [FOCUS_Y] ve [SWAYS] yeni resme göre ayarlanmalı. Fotoğrafta [SWAYS] boş
- * bırakılmalı; yüz ve beden bükülmez, yalnızca yavaş yaklaşma kalır.
+ * Ana ekranın üst sahnesi: krem zemin, akan altın giyoş dalgaları, sağda Atatürk portresi
+ * (`drawable-nodpi/hero.webp`, zemini saydam) ve arkasında ters yönlere dönen iki giyoş rozeti.
+ * Portrenin kendisi hareket etmez.
  */
 class HeroSceneView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
-    /** Resim üzerinde 0..1 konum ve yarıçap; [dx], [dy] resim genişliğine göre en çok oynama. */
-    private class Sway(
-        val x: Float, val y: Float, val rx: Float, val ry: Float,
-        val dx: Float, val dy: Float, val speed: Float, val phase: Float
-    )
-
-    private val image: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.hero)
-    private val imagePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val veil = Paint()
-    private val base = FloatArray((MESH + 1) * (MESH + 1) * 2)
-    private val mesh = FloatArray(base.size)
-    private val weights = Array(SWAYS.size) { FloatArray((MESH + 1) * (MESH + 1)) }
-    private var side = 0f
+    private val d = resources.displayMetrics.density
+    private val portrait: Bitmap = BitmapFactory.decodeResource(resources, R.drawable.hero)
+    private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val ground = Paint()
+    private val place = RectF()
     private val visible = Rect()
     private val still = context.animationsDisabled()
+    private var waves: BackgroundPattern? = null
+    private var rosette: Bitmap? = null
+    private var ring: Bitmap? = null
+    private var topInset = 0
     private var running = false
 
-    private val ticker = object : Choreographer.FrameCallback {
-        override fun doFrame(frameTimeNanos: Long) {
+    private val ticker = object : Runnable {
+        override fun run() {
             if (!running) return
-            // Liste kaydırılıp resim kaybolunca boşuna çizilmez.
+            // Liste kaydırılıp sahne kaybolunca boşuna çizilmez.
             if (alpha > 0f && getGlobalVisibleRect(visible)) invalidate()
-            Choreographer.getInstance().postFrameCallback(this)
+            postDelayed(this, FRAME_MS)
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        readInsets()
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        readInsets()
+    }
+
+    /** İçerik durum çubuğunun altından başlar; portre de onunla hizalanır. */
+    private fun readInsets() {
+        val insets = ViewCompat.getRootWindowInsets(this) ?: return
+        topInset = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        ).top
     }
 
     override fun onWindowVisibilityChanged(visibility: Int) {
@@ -68,78 +79,69 @@ class HeroSceneView @JvmOverloads constructor(
         val next = on && !still
         if (next == running) return
         running = next
-        if (next) Choreographer.getInstance().postFrameCallback(ticker)
-        else Choreographer.getInstance().removeFrameCallback(ticker)
+        if (next) post(ticker) else removeCallbacks(ticker)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w == 0 || h == 0) return
-        // Kenarlar oynarken boşluk görünmesin diye resim biraz taşar.
-        side = maxOf(w.toFloat(), h * image.width / image.height.toFloat()) * 1.05f
-        val tall = side * image.height / image.width
-        val left = (w - side) / 2
-        val top = (h * FOCUS_AT - tall * FOCUS_Y).coerceIn(h - tall, 0f)
-        for (row in 0..MESH) for (col in 0..MESH) {
-            val i = row * (MESH + 1) + col
-            val u = col / MESH.toFloat()
-            val v = row / MESH.toFloat()
-            base[i * 2] = left + u * side
-            base[i * 2 + 1] = top + v * tall
-            SWAYS.forEachIndexed { s, sway ->
-                val a = (u - sway.x) / sway.rx
-                val b = (v - sway.y) / sway.ry
-                weights[s][i] = exp(-(a * a + b * b))
-            }
+        waves = BackgroundPattern(context, w.toFloat(), 900 * d, home = false)
+        if (rosette == null) {
+            rosette = render(Ornament.rosette(HALF * d, HALF * d, (HALF - 8) * d), 0.8f)
+            ring = render(
+                listOf(0f, 3.2f).map { Ornament.wave(HALF * d, HALF * d, (HALF - 5 - it) * d, 2.6f * d, 20, 0.0) }, 1.3f
+            )
         }
+        val cream = ContextCompat.getColor(context, R.color.cream)
         val bg = ContextCompat.getColor(context, R.color.bg)
-        val clear = bg and 0x00FFFFFF
-        // Üstte yazı okunsun diye ince bir tül, altta zemine tam geçiş
-        veil.shader = LinearGradient(
-            0f, 0f, 0f, h.toFloat(),
-            intArrayOf(clear or (0xB0 shl 24), clear or (0x66 shl 24), clear, clear, bg),
-            floatArrayOf(0f, 0.28f, 0.42f, 0.56f, 0.84f),
-            Shader.TileMode.CLAMP
+        ground.shader = LinearGradient(
+            0f, h * 0.62f, 0f, h.toFloat(), cream, bg, Shader.TileMode.CLAMP
         )
+    }
+
+    /** İnce çizgili desen bir kez resme dökülür; dönerken yalnızca resim döndürülür. */
+    private fun render(paths: List<android.graphics.Path>, stroke: Float): Bitmap {
+        val size = (HALF * 2 * d).toInt()
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = stroke * d
+            color = ContextCompat.getColor(context, R.color.gold)
+        }
+        return Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bitmap ->
+            val canvas = Canvas(bitmap)
+            paths.forEach { canvas.drawPath(it, line) }
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (side == 0f) return
         val t = if (still) 0f else (SystemClock.uptimeMillis() % 3_600_000L) / 1000f
-        base.copyInto(mesh)
-        SWAYS.forEachIndexed { s, sway ->
-            val w = weights[s]
-            for (i in w.indices) {
-                if (w[i] < 0.02f) continue
-                // Dalga soldan sağa ilerler; kumaş ve yele böyle dalgalanır.
-                val u = (i % (MESH + 1)) / MESH.toFloat()
-                val wave = sin(t * sway.speed - u * 13f + sway.phase) * w[i] * side
-                mesh[i * 2] += wave * sway.dx
-                mesh[i * 2 + 1] += wave * sway.dy
-            }
-        }
-        val zoom = 1.015f + 0.015f * sin(t * 0.3f)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), ground)
+        waves?.draw(canvas, t)
+
+        val cx = width - 108 * d
+        val cy = topInset + 66 * d
+        rosette?.let { spin(canvas, it, cx, cy, t * 7f, 150) }
+        ring?.let { spin(canvas, it, cx, cy, -t * 11f, 230) }
+
+        val w = 156 * d
+        val h = w * portrait.height / portrait.width
+        place.set(cx - w / 2, cy + 88 * d - h, cx + w / 2, cy + 88 * d)
+        bitmapPaint.alpha = 255
+        canvas.drawBitmap(portrait, null, place, bitmapPaint)
+    }
+
+    private fun spin(canvas: Canvas, bitmap: Bitmap, cx: Float, cy: Float, degrees: Float, alpha: Int) {
         canvas.save()
-        canvas.scale(zoom, zoom, width / 2f, height * FOCUS_AT)
-        canvas.drawBitmapMesh(image, MESH, MESH, mesh, 0, null, 0, imagePaint)
+        canvas.rotate(degrees, cx, cy)
+        bitmapPaint.alpha = alpha
+        canvas.drawBitmap(bitmap, cx - bitmap.width / 2f, cy - bitmap.height / 2f, bitmapPaint)
         canvas.restore()
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), veil)
     }
 
     private companion object {
-        const val MESH = 32
+        /** Rozetin yarı genişliği (dp). */
+        const val HALF = 84
 
-        /** Resmin odak satırı ve bunun görünümde duracağı yükseklik (0..1). */
-        const val FOCUS_Y = 0.50f
-        const val FOCUS_AT = 0.56f
-
-        // Delacroix, Atilla: yele, pelerin, sancak, kuyruk, gürz zinciri, bulutlar
-        val SWAYS = listOf(
-            Sway(.24f, .44f, .20f, .07f, .003f, .009f, 2.6f, 0f),
-            Sway(.85f, .60f, .11f, .08f, .004f, .012f, 2.3f, 1f),
-            Sway(.97f, .46f, .09f, .11f, .010f, .006f, 2.8f, 2f),
-            Sway(.95f, .79f, .12f, .08f, .004f, .012f, 2.0f, .5f),
-            Sway(.70f, .27f, .10f, .05f, .002f, .008f, 1.7f, 0f),
-            Sway(.45f, .08f, .45f, .10f, .016f, .002f, .45f, 0f)
-        )
+        /** Hareket ağır olduğu için saniyede 30 kare yeter, pil harcamaz. */
+        const val FRAME_MS = 33L
     }
 }
