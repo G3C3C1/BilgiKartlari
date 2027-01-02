@@ -97,7 +97,7 @@ class HeroSceneView @JvmOverloads constructor(
         veil.shader = LinearGradient(
             0f, 0f, 0f, h.toFloat(),
             intArrayOf(clear or (0xB0 shl 24), clear or (0x66 shl 24), clear, clear, bg),
-            floatArrayOf(0f, 0.28f, 0.42f, 0.66f, 0.98f),
+            floatArrayOf(0f, 0.28f, 0.42f, 0.56f, 0.84f),
             Shader.TileMode.CLAMP
         )
     }
