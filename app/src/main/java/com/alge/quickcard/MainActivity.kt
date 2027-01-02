@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity() {
 
         // Kaydırınca arkadaki resim yavaşça yukarı kayıp silinir, yazılar düz zeminde kalır.
         val hero = findViewById<View>(R.id.heroBackdrop)
-        val fadeDistance = 190f * resources.displayMetrics.density
+        val fadeDistance = 90f * resources.displayMetrics.density
         findViewById<NestedScrollView>(R.id.contentRoot).setOnScrollChangeListener(
             NestedScrollView.OnScrollChangeListener { _, _, scrollY, _, _ ->
                 hero.translationY = -scrollY * 0.5f
