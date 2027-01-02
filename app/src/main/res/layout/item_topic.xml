@@ -1,47 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Zaman çizelgesi satırı: yıldızlar dikey bir çizgiyle birbirine bağlanır -->
+<!-- Konu satırı: beyaz kart, solunda amblem -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/selectableItemBackground"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_topic_item"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
-    android:minHeight="88dp"
-    android:orientation="horizontal">
+    android:minHeight="84dp"
+    android:orientation="horizontal"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp">
 
-    <FrameLayout
-        android:layout_width="68dp"
-        android:layout_height="match_parent">
-
-        <LinearLayout
-            android:layout_width="2dp"
-            android:layout_height="match_parent"
-            android:layout_gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <View
-                android:id="@+id/railTop"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@color/rail" />
-
-            <View
-                android:id="@+id/railBottom"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:background="@color/rail" />
-        </LinearLayout>
-
-        <com.alge.quickcard.EmblemView
-            android:id="@+id/emblem"
-            android:layout_width="68dp"
-            android:layout_height="68dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no" />
-    </FrameLayout>
+    <com.alge.quickcard.EmblemView
+        android:id="@+id/emblem"
+        android:layout_width="58dp"
+        android:layout_height="58dp"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -55,7 +31,7 @@
             android:id="@+id/tvTopicName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/body_bold"
+            android:fontFamily="@font/display"
             android:textColor="@color/text_primary"
             android:textSize="19sp" />
 
@@ -66,6 +42,6 @@
             android:layout_marginTop="2dp"
             android:fontFamily="@font/body"
             android:textColor="@color/text_secondary"
-            android:textSize="16sp" />
+            android:textSize="15sp" />
     </LinearLayout>
 </LinearLayout>

@@ -2,7 +2,7 @@ package com.alge.quickcard
 
 import androidx.annotation.DrawableRes
 
-/** Konu listesindeki yıldızın içeriği: dönemi simgeleyen yıl ya da ikon. */
+/** Konu listesindeki yıldızın içindeki simge ve konunun ekranda görünen adı. */
 data class TopicStyle(
     val label: String? = null,
     @DrawableRes val icon: Int? = null,
@@ -11,33 +11,33 @@ data class TopicStyle(
 ) {
     companion object {
         private val styles = mapOf(
-            "İslamiyet öncesi Türk tarihi" to TopicStyle("MÖ"),
-            "İlk Türk İslam devletleri" to TopicStyle("751"), // Talas Savaşı
-            "Anadolu Türkiye Selçuklu Devleti" to TopicStyle("1071"), // Malazgirt
-            CardTopic.OSMANLI_PARENT_NAME to TopicStyle("1299"),
+            "İslamiyet öncesi Türk tarihi" to TopicStyle(icon = R.drawable.ic_topic_bow),
+            "İlk Türk İslam devletleri" to TopicStyle(icon = R.drawable.ic_topic_crescent),
+            "Anadolu Türkiye Selçuklu Devleti" to TopicStyle(icon = R.drawable.ic_topic_gate),
+            CardTopic.OSMANLI_PARENT_NAME to TopicStyle(icon = R.drawable.ic_topic_crown),
             "Osmanlı Devleti kültürü ve medeniyeti" to TopicStyle(icon = R.drawable.ic_topic_culture),
-            "Osmanlı Devleti kuruluş dönemi" to TopicStyle("1299"),
-            "Osmanlı Devleti yükselme dönemi" to TopicStyle("1453"), // İstanbul'un fethi
-            "Osmanlı Devleti duraklama dönemi" to TopicStyle("1579"), // Sokullu'nun ölümü
-            "Osmanlı Devleti gerileme dönemi" to TopicStyle("1699"), // Karlofça
-            "Osmanlı Devleti dağılma dönemi" to TopicStyle("1792"), // Yaş
-            "20. yüzyıl başlarında Osmanlı Devleti" to TopicStyle("1911"), // Trablusgarp
-            "Mondros Ateşkes Antlaşması ve ilk işgaller" to TopicStyle("1918"),
-            "Milli Mücadele hazırlık dönemi" to TopicStyle("1919"), // Samsun'a çıkış
-            "I. TBMM dönemi ve gelişmeler" to TopicStyle("1920"),
-            "Milli Mücadele muharebe dönemi" to TopicStyle("1921"), // İnönü, Sakarya
-            CardTopic.ATATURK_PARENT_NAME to TopicStyle("1923"),
-            "Atatürk'ün hayatı" to TopicStyle("1881"),
-            "Atatürk dönemi iç politika" to TopicStyle("1923"),
-            "Atatürk ilkeleri" to TopicStyle("1937"), // ilkelerin anayasaya girişi
-            "Atatürk inkılapları" to TopicStyle("1922"), // saltanatın kaldırılması
-            "Atatürk dönemi Türk dış politika" to TopicStyle("1923"), // Lozan
+            "Osmanlı Devleti kuruluş dönemi" to TopicStyle(icon = R.drawable.ic_topic_tent), // Söğüt
+            "Osmanlı Devleti yükselme dönemi" to TopicStyle(icon = R.drawable.ic_topic_castle), // İstanbul'un fethi
+            "Osmanlı Devleti duraklama dönemi" to TopicStyle(icon = R.drawable.ic_topic_hourglass),
+            "Osmanlı Devleti gerileme dönemi" to TopicStyle(icon = R.drawable.ic_topic_decline),
+            "Osmanlı Devleti dağılma dönemi" to TopicStyle(icon = R.drawable.ic_topic_puzzle),
+            "20. yüzyıl başlarında Osmanlı Devleti" to TopicStyle(icon = R.drawable.ic_topic_train), // Hicaz Demiryolu dönemi
+            "Mondros Ateşkes Antlaşması ve ilk işgaller" to TopicStyle(icon = R.drawable.ic_topic_anchor), // antlaşma bir zırhlıda imzalandı
+            "Milli Mücadele hazırlık dönemi" to TopicStyle(icon = R.drawable.ic_topic_ship), // Bandırma Vapuru
+            "I. TBMM dönemi ve gelişmeler" to TopicStyle(icon = R.drawable.ic_topic_parliament),
+            "Milli Mücadele muharebe dönemi" to TopicStyle(icon = R.drawable.ic_topic_swords),
+            CardTopic.ATATURK_PARENT_NAME to TopicStyle(icon = R.drawable.ic_topic_flag),
+            "Atatürk'ün hayatı" to TopicStyle(icon = R.drawable.ic_topic_biography),
+            "Atatürk dönemi iç politika" to TopicStyle(icon = R.drawable.ic_topic_podium),
+            "Atatürk ilkeleri" to TopicStyle(icon = R.drawable.ic_topic_torch),
+            "Atatürk inkılapları" to TopicStyle(icon = R.drawable.ic_topic_school),
+            "Atatürk dönemi Türk dış politika" to TopicStyle(icon = R.drawable.ic_topic_handshake),
             "Cumhuriyet dönemi kültür ve medeniyeti" to TopicStyle(icon = R.drawable.ic_topic_arts),
-            "20. yüzyıl başlarında dünya" to TopicStyle("1914"),
-            "II. Dünya Savaşı" to TopicStyle("1939"),
-            "Soğuk Savaş dönemi" to TopicStyle("1947"), // Truman Doktrini
-            "Yumuşama dönemi" to TopicStyle("1969"), // SALT görüşmeleri
-            "Küreselleşen dünya" to TopicStyle("1991") // SSCB'nin dağılması
+            "20. yüzyıl başlarında dünya" to TopicStyle(icon = R.drawable.ic_topic_world),
+            "II. Dünya Savaşı" to TopicStyle(icon = R.drawable.ic_topic_tank),
+            "Soğuk Savaş dönemi" to TopicStyle(icon = R.drawable.ic_topic_snowflake),
+            "Yumuşama dönemi" to TopicStyle(icon = R.drawable.ic_topic_peace),
+            "Küreselleşen dünya" to TopicStyle(icon = R.drawable.ic_topic_network)
         )
 
         fun of(topicName: String): TopicStyle =

@@ -39,7 +39,7 @@ class PatternBackgroundView @JvmOverloads constructor(
     private val still = context.animationsDisabled()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        pattern = if (w > 0 && h > 0) BackgroundPattern(context, w.toFloat(), h.toFloat()) else null
+        pattern = if (w > 0 && h > 0) BackgroundPattern(context, w.toFloat(), h.toFloat(), tag == "home") else null
     }
 
     override fun onDraw(canvas: Canvas) {

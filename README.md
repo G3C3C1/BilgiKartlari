@@ -15,20 +15,21 @@ KPSS Tarih için çevrimdışı bilgi kartı uygulaması. Android, Kotlin, XML l
 | `MainActivity` | İlerleme özeti, çalışma modu, konu listesi, alt konular, iletişim penceresi |
 | `FlashcardActivity` | Kart çevirme, kaydırma, karıştırma, biliyorum/bilmiyorum, kaydetme, sıfırlama |
 | `TopicAdapter` | Konu listesi satırları (RecyclerView) |
-| `TopicStyle` | Konu adı → listedeki yıl ya da ikon |
+| `TopicStyle` | Konu adı → listedeki simge |
 | `ThemedViews.kt` | Temadan bağımsız görünümler: arka plan, kart yüzü, amblem, logo, mühür |
-| `Ornament.kt` | **Temaya özel bütün çizimler** (İznik yıldızı, çerçeve, mühür) |
+| `Ornament.kt` | **Temaya özel çizimler** (yıldız, kart çerçevesi, mühür, soluk tepeler) |
+| `HeroScene.kt` | Ana ekranın arkasındaki oynayan resim, `drawable-nodpi/hero.webp` (yalnızca bu uygulamada) |
 | `Flashcard.kt` | `Flashcard`, `CardTopic`, `CardRepository` (tüm konuların listesi) |
 | `StatsStore` | SharedPreferences kayıtları |
 | `ReviewScheduler` | Aralıklı tekrar ve günlük seri hesabı |
 | `SystemBarInsets.kt` | Arka planı tam ekran yapar, `contentRoot` içeriğini sistem çubuklarının dışında tutar |
 | `cards/*.kt` | Konu başına bir `object`: `cards` listesi ve `topic` |
 
-Arayüz: `app/src/main/res/layout/` (`activity_splash`, `activity_main`, `activity_flashcard`, `item_topic`), yatay kart ekranı `layout-land/`, renkler `values/colors.xml`, buton biçimleri `values/styles.xml`, fontlar `font/` (başlık: Rakkas + eklenmiş "İ", metin: Alegreya). Ekran metinlerinin çoğu Kotlin ve layout içine yazılı; `strings.xml` uygulama adını, ekrandaki marka adını ve iletişim bilgilerini tutuyor. Font ve ikon lisansları `licenses/` içinde.
+Arayüz: `app/src/main/res/layout/` (`activity_splash`, `activity_main`, `activity_flashcard`, `item_topic`), yatay kart ekranı `layout-land/`, renkler `values/colors.xml`, buton biçimleri `values/styles.xml`, fontlar `font/` (başlık: Rakkas + eklenmiş "İ", metin: Alegreya). Ekran metinlerinin çoğu Kotlin ve layout içine yazılı; `strings.xml` uygulama adını, ekrandaki marka adını ve iletişim mailini tutuyor. Font ve ikon lisansları `licenses/` içinde.
 
 ## Vatandaşlık uygulamasıyla ortaklık
 
-`VatandaslikQuickCard` aynı ekranları ve aynı mantığı kullanır. Paket adı dışında **birebir aynı** dosyalar: `MainActivity`, `FlashcardActivity`, `SplashActivity`, `TopicAdapter`, `ThemedViews`, `SystemBarInsets`, `StatsStore`, `ReviewScheduler` ve `item_topic` dışındaki layoutlar. Birinde yapılan düzeltme diğerine de kopyalanmalı. Görünüş farkı yalnızca `Ornament.kt`, `TopicStyle.kt`, `item_topic.xml`, `values/`, `font/` ve ikonlardadır.
+`VatandaslikQuickCard` aynı ekranları ve aynı mantığı kullanır. Paket adı dışında **birebir aynı** dosyalar: `MainActivity`, `FlashcardActivity`, `SplashActivity`, `TopicAdapter`, `ThemedViews`, `SystemBarInsets`, `StatsStore`, `ReviewScheduler` ve `main_hero` dışındaki layoutlar. Birinde yapılan düzeltme diğerine de kopyalanmalı. Görünüş farkı yalnızca `Ornament.kt`, `TopicStyle.kt`, `HeroScene.kt`, `main_hero.xml`, `values/`, `font/` ve ikonlardadır.
 
 ## Akış
 
@@ -68,6 +69,5 @@ Tekrar aralıkları: 1, 3, 7, 14, 30, 60 gün. Bilinmeyen kart 1 güne döner.
 
 ## Bilinen eksikler
 
-- İletişim maili (`values/strings.xml`) doğrulanmalı.
 - Ad tutarsız: "Bilgi Kartları" ve "QuickCard".
 - Gizlilik politikası sayfası yok.
