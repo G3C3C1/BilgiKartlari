@@ -10,6 +10,9 @@
         android:layout_height="match_parent"
         android:tag="home" />
 
+    <!-- Temaya özel arka plan resmi (Vatandaşlık'ta boş) -->
+    <include layout="@layout/main_hero" />
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/contentRoot"
         android:layout_width="match_parent"
@@ -62,8 +65,10 @@
                     app:srcCompat="@drawable/ic_mail" />
             </LinearLayout>
 
-            <!-- Temaya özel üst sahne (Vatandaşlık'ta boş) -->
-            <include layout="@layout/main_hero" />
+            <!-- Arkadaki resmin görüneceği boşluk (Vatandaşlık'ta 0) -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/hero_space" />
 
             <LinearLayout
                 android:layout_width="match_parent"

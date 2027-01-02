@@ -5,15 +5,10 @@
     <color name="text_primary">#14285C</color>
     <color name="text_secondary">#4D5C7A</color>
     <color name="navy">#14306B</color>
-    <color name="navy_light">#3D5A94</color>
     <color name="gold">#D9A441</color>
     <color name="coral">#C4402E</color>
     <color name="glaze">#F8F7F2</color>
-    <color name="skin">#D9A878</color>
     <color name="scene_far">#DCE8EA</color>
-    <color name="scene_near">#C6DADD</color>
-    <color name="scene_building">#CBDADF</color>
-    <color name="scene_line">#9DB8BF</color>
     <color name="accent">#0F6A70</color>
     <color name="accent_edge">#0F6A70</color>
     <color name="on_accent">#FFFFFF</color>

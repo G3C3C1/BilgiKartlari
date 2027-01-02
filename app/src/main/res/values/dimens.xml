@@ -6,4 +6,5 @@
     <dimen name="card_bookmark_margin">34dp</dimen>
     <dimen name="card_hint_margin">38dp</dimen>
     <dimen name="stamp_size">230dp</dimen>
+    <dimen name="hero_space">176dp</dimen>
 </resources>

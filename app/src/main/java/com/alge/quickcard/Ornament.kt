@@ -15,7 +15,7 @@ import kotlin.math.sin
 /*
  * Tarih teması: İznik çinisi.
  * Temel motif, iki karenin üst üste binmesiyle oluşan sekiz köşeli Selçuklu yıldızıdır.
- * Ana ekranın üstündeki atlı sahnesi HeroScene.kt içindedir.
+ * Ana ekranın üstündeki resim HeroScene.kt içindedir.
  */
 object Ornament {
     const val CARD_RADIUS_DP = 18f
@@ -48,12 +48,13 @@ private fun Context.paint(color: Int, stroke: Float = 0f) = Paint(Paint.ANTI_ALI
 
 /**
  * Zemin tek renktir; yalnızca üst kısımda soluk tepeler ağır ağır akar.
- * Ana ekranda üstte [HeroSceneView] olduğu için orada hiçbir şey çizilmez.
+ * Ana ekranda üstte [HeroSceneView] resmi olduğu için orada hiçbir şey çizilmez.
  */
 class BackgroundPattern(context: Context, private val w: Float, h: Float, private val home: Boolean) {
 
     private val d = context.resources.displayMetrics.density
-    private val land = Landscape(context)
+    private val hill = context.paint(R.color.scene_far)
+    private val ridge = Path()
     private val ground = context.paint(R.color.bg)
     private val fade = Paint()
     private val base = minOf(h * 0.3f, 210 * d)
@@ -66,10 +67,18 @@ class BackgroundPattern(context: Context, private val w: Float, h: Float, privat
 
     fun draw(canvas: Canvas, seconds: Float) {
         if (home) return
-        canvas.save()
-        canvas.scale(d, d)
-        land.drawQuietHills(canvas, w / d, base / d, seconds)
-        canvas.restore()
+        ridge.rewind()
+        ridge.moveTo(0f, base)
+        var x = 0f
+        while (x <= w + 8 * d) {
+            val a = (x / d + seconds * 4) / 210 * 2 * PI
+            val lift = 46 + 20 * (0.65 * sin(a) + 0.35 * sin(a * 0.43 + 1.3))
+            ridge.lineTo(x, base - lift.toFloat() * d)
+            x += 8 * d
+        }
+        ridge.lineTo(w + 8 * d, base)
+        ridge.close()
+        canvas.drawPath(ridge, hill)
         canvas.drawRect(0f, base - 80 * d, w, base + d, fade)
     }
 }

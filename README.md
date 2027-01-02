@@ -18,7 +18,7 @@ KPSS Tarih için çevrimdışı bilgi kartı uygulaması. Android, Kotlin, XML l
 | `TopicStyle` | Konu adı → listedeki simge |
 | `ThemedViews.kt` | Temadan bağımsız görünümler: arka plan, kart yüzü, amblem, logo, mühür |
 | `Ornament.kt` | **Temaya özel çizimler** (yıldız, kart çerçevesi, mühür, soluk tepeler) |
-| `HeroScene.kt` | Ana ekranın üstündeki atlı okçu sahnesi (yalnızca bu uygulamada) |
+| `HeroScene.kt` | Ana ekranın arkasındaki oynayan resim, `drawable-nodpi/hero.webp` (yalnızca bu uygulamada) |
 | `Flashcard.kt` | `Flashcard`, `CardTopic`, `CardRepository` (tüm konuların listesi) |
 | `StatsStore` | SharedPreferences kayıtları |
 | `ReviewScheduler` | Aralıklı tekrar ve günlük seri hesabı |
