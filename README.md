@@ -11,17 +11,24 @@ KPSS Tarih için çevrimdışı bilgi kartı uygulaması. Android, Kotlin, XML l
 
 | Dosya | Görevi |
 |---|---|
-| `SplashActivity` | Açılış animasyonu, 1,7 sn sonra ana ekran |
+| `SplashActivity` | Açılış animasyonu, 1,9 sn sonra ana ekran |
 | `MainActivity` | İlerleme özeti, çalışma modu, konu listesi, alt konular, iletişim penceresi |
-| `FlashcardActivity` | Kart çevirme, ileri/geri, karıştırma, biliyorum/bilmiyorum, kaydetme, sıfırlama |
+| `FlashcardActivity` | Kart çevirme, kaydırma, karıştırma, biliyorum/bilmiyorum, kaydetme, sıfırlama |
 | `TopicAdapter` | Konu listesi satırları (RecyclerView) |
+| `TopicStyle` | Konu adı → listedeki yıl ya da ikon |
+| `ThemedViews.kt` | Temadan bağımsız görünümler: arka plan, kart yüzü, amblem, logo, mühür |
+| `Ornament.kt` | **Temaya özel bütün çizimler** (İznik yıldızı, çerçeve, mühür) |
 | `Flashcard.kt` | `Flashcard`, `CardTopic`, `CardRepository` (tüm konuların listesi) |
 | `StatsStore` | SharedPreferences kayıtları |
 | `ReviewScheduler` | Aralıklı tekrar ve günlük seri hesabı |
-| `SystemBarInsets.kt` | İçeriği durum/gezinme çubuğunun dışında tutar |
+| `SystemBarInsets.kt` | Arka planı tam ekran yapar, `contentRoot` içeriğini sistem çubuklarının dışında tutar |
 | `cards/*.kt` | Konu başına bir `object`: `cards` listesi ve `topic` |
 
-Arayüz: `app/src/main/res/layout/` (`activity_splash`, `activity_main`, `activity_flashcard`, `item_topic`), renkler `values/colors.xml`, arka planlar `drawable/bg_*.xml`. Ekran metinlerinin çoğu Kotlin ve layout içine yazılı; `strings.xml` yalnızca uygulama adını tutuyor.
+Arayüz: `app/src/main/res/layout/` (`activity_splash`, `activity_main`, `activity_flashcard`, `item_topic`), yatay kart ekranı `layout-land/`, renkler `values/colors.xml`, buton biçimleri `values/styles.xml`, fontlar `font/` (başlık: Rakkas + eklenmiş "İ", metin: Alegreya). Ekran metinlerinin çoğu Kotlin ve layout içine yazılı; `strings.xml` uygulama adı ile ekrandaki marka adını tutuyor. Font ve ikon lisansları `licenses/` içinde.
+
+## Vatandaşlık uygulamasıyla ortaklık
+
+`VatandaslikQuickCard` aynı ekranları ve aynı mantığı kullanır. Paket adı dışında **birebir aynı** dosyalar: `MainActivity`, `FlashcardActivity`, `SplashActivity`, `TopicAdapter`, `ThemedViews`, `SystemBarInsets`, `StatsStore`, `ReviewScheduler` ve `item_topic` dışındaki layoutlar. Birinde yapılan düzeltme diğerine de kopyalanmalı. Görünüş farkı yalnızca `Ornament.kt`, `TopicStyle.kt`, `item_topic.xml`, `values/`, `font/` ve ikonlardadır.
 
 ## Akış
 
@@ -49,11 +56,12 @@ Tekrar aralıkları: 1, 3, 7, 14, 30, 60 gün. Bilinmeyen kart 1 güne döner.
 ## Kart / konu ekleme
 
 - Kart: ilgili `cards/*.kt` listesine `Flashcard("soru", "cevap", "konu adı")`.
-- Konu: yeni `object` oluştur, `Flashcard.kt` içindeki `CardRepository.topics` listesine ekle, testteki konu sırasını güncelle.
+- Konu: yeni `object` oluştur, `Flashcard.kt` içindeki `CardRepository.topics` listesine ve `TopicStyle.kt` içine ekle, testteki konu sırasını güncelle.
 
 ## Derleme ve yayın
 
 - Test: `./gradlew testDebugUnitTest`
+- Deneme APK'sı: GitHub → Actions → **Test APK** → Run workflow
 - AAB: Android Studio → Build → Generate Signed App Bundle
 - Her yeni yüklemede `versionCode` artmalı.
 - `.jks` ve şifreler repoya konmaz.
@@ -62,5 +70,4 @@ Tekrar aralıkları: 1, 3, 7, 14, 30, 60 gün. Bilinmeyen kart 1 güne döner.
 
 - İletişim maili (`MainActivity`) doğrulanmalı.
 - Ad tutarsız: "Bilgi Kartları" ve "QuickCard".
-- Ekran dönünce kart ekranı başa sarıyor.
 - Gizlilik politikası sayfası yok.
