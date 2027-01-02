@@ -56,7 +56,7 @@ class BackgroundPattern(context: Context, private val w: Float, private val h: F
     private val matrix = Matrix()
     private val shader: BitmapShader
     private val tilePaint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val glint = context.paint(R.color.gold)
+    private val glint = context.paint(R.color.glint)
     private val glintStar = Ornament.star(0f, 0f, size / 2f)
 
     init {
@@ -215,7 +215,6 @@ class StampMark(context: Context) {
 
     private fun text(context: Context, color: Int) = context.paint(color).apply {
         textAlign = Paint.Align.CENTER
-        textSize = 38f * d
         typeface = ResourcesCompat.getFont(context, R.font.display)
     }
 
@@ -226,6 +225,7 @@ class StampMark(context: Context) {
         canvas.drawPath(Ornament.star(w / 2, h / 2, r), if (known) knownFill else unknownFill)
         canvas.drawPath(Ornament.star(w / 2, h / 2, r * 0.9f), ring)
         val p = if (known) knownText else unknownText
+        p.textSize = w * 0.165f
         canvas.drawText(
             if (known) "Bildim" else "Tekrar", w / 2, h / 2 - (p.ascent() + p.descent()) / 2, p
         )

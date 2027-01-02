@@ -148,9 +148,9 @@
                     android:gravity="center"
                     android:lineSpacingMultiplier="1.08"
                     android:paddingStart="36dp"
-                    android:paddingTop="62dp"
+                    android:paddingTop="@dimen/card_text_inset"
                     android:paddingEnd="36dp"
-                    android:paddingBottom="62dp"
+                    android:paddingBottom="@dimen/card_text_inset"
                     android:textSize="26sp"
                     app:autoSizeMaxTextSize="27sp"
                     app:autoSizeMinTextSize="11sp"
@@ -162,7 +162,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom"
-                    android:layout_marginBottom="28dp"
+                    android:layout_marginBottom="@dimen/card_hint_margin"
                     android:fontFamily="@font/body"
                     android:gravity="center"
                     android:paddingHorizontal="40dp"
@@ -173,15 +173,15 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_gravity="top|end"
-                    android:layout_marginTop="18dp"
-                    android:layout_marginEnd="18dp"
+                    android:layout_marginTop="@dimen/card_bookmark_margin"
+                    android:layout_marginEnd="@dimen/card_bookmark_margin"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     app:srcCompat="@drawable/ic_bookmark" />
 
                 <com.alge.quickcard.StampView
                     android:id="@+id/stampView"
-                    android:layout_width="230dp"
-                    android:layout_height="230dp"
+                    android:layout_width="@dimen/stamp_size"
+                    android:layout_height="@dimen/stamp_size"
                     android:layout_gravity="center"
                     android:visibility="invisible" />
             </com.alge.quickcard.CardFaceView>

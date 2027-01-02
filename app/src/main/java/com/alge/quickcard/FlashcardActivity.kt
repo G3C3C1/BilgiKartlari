@@ -244,11 +244,14 @@ class FlashcardActivity : AppCompatActivity() {
         val slop = ViewConfiguration.get(this).scaledTouchSlop
         val flingSpeed = 900f * resources.displayMetrics.density
         var startX = 0f
+        var tracking = false
         var dragging = false
         var tracker: VelocityTracker? = null
 
         cardContainer.setOnTouchListener { view, event ->
-            if (animating || cards.isEmpty()) return@setOnTouchListener true
+            // Animasyon sırasında başlayan dokunuş, animasyon bitse de yok sayılır.
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) tracking = !animating && cards.isNotEmpty()
+            if (!tracking || animating) return@setOnTouchListener true
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = event.rawX

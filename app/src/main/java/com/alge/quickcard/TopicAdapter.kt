@@ -7,7 +7,13 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 /** [count] seçili moddaki kart sayısı, [known]/[total] konunun genel öğrenme durumu. */
-data class TopicRow(val name: String, val count: Int, val known: Int, val total: Int)
+data class TopicRow(
+    val name: String,
+    val count: Int,
+    val known: Int,
+    val total: Int,
+    val showKnown: Boolean
+)
 
 class TopicAdapter(
     private val onClick: (String) -> Unit
@@ -41,7 +47,7 @@ class TopicAdapter(
         val style = TopicStyle.of(row.name)
         holder.tvTopicName.text = style.title ?: row.name
         holder.tvTopicCount.text =
-            if (row.known > 0) "${row.count} kart, ${row.known} öğrenildi" else "${row.count} kart"
+            if (row.showKnown && row.known > 0) "${row.count} kart, ${row.known} öğrenildi" else "${row.count} kart"
         val ratio = if (row.total == 0) 0f else row.known / row.total.toFloat()
         holder.emblem.bind(style.label, style.icon, ratio, animate = true)
         holder.railTop?.visibility = if (position == 0) View.INVISIBLE else View.VISIBLE

@@ -2,6 +2,7 @@ package com.alge.quickcard
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Paint
@@ -63,8 +64,9 @@ class CardFaceView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
-    private var frontFace: CardFace? = null
-    private var backFace: CardFace? = null
+    /** Yüzler ince çizgili; her karede yeniden çizmemek için bir kez resme dökülür. */
+    private var frontFace: Bitmap? = null
+    private var backFace: Bitmap? = null
 
     var front: Boolean = true
         set(value) {
@@ -87,14 +89,23 @@ class CardFaceView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (w > 0 && h > 0) {
-            frontFace = CardFace(context, w.toFloat(), h.toFloat(), true)
-            backFace = CardFace(context, w.toFloat(), h.toFloat(), false)
-        }
+        frontFace = null
+        backFace = null
     }
 
+    private fun render(front: Boolean): Bitmap =
+        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+            CardFace(context, width.toFloat(), height.toFloat(), front).draw(Canvas(it))
+        }
+
     override fun onDraw(canvas: Canvas) {
-        (if (front) frontFace else backFace)?.draw(canvas)
+        if (width == 0 || height == 0) return
+        val face = if (front) {
+            frontFace ?: render(true).also { frontFace = it }
+        } else {
+            backFace ?: render(false).also { backFace = it }
+        }
+        canvas.drawBitmap(face, 0f, 0f, null)
     }
 }
 

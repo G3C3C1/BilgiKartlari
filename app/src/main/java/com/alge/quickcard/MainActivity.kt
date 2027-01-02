@@ -139,7 +139,10 @@ class MainActivity : AppCompatActivity() {
         val rows = topics.mapNotNull { topic ->
             val count = countFor(selectedMode, topic.cards)
             if (selectedMode != "NORMAL" && count == 0) null
-            else TopicRow(topic.name, count, countFor("KNOWN", topic.cards), topic.cards.size)
+            else TopicRow(
+                topic.name, count, countFor("KNOWN", topic.cards), topic.cards.size,
+                showKnown = selectedMode == "NORMAL"
+            )
         }
         topicAdapter.submit(rows)
         if (animate) rvTopics.scheduleLayoutAnimation()
