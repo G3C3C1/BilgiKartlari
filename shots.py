@@ -17,6 +17,12 @@ def tap(id=None,text=None,wait=1.3,n=0):
     b=list(map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[n]).groups()))
     a('shell','input','tap',str((b[0]+b[2])//2),str((b[1]+b[3])//2));time.sleep(wait);return True
 def swipe(x1,y1,x2,y2,ms=180): a('shell','input','swipe',*map(str,(x1,y1,x2,y2,ms)));time.sleep(1.2)
+import sys,traceback
+def hook(*e):
+    traceback.print_exception(*e);shot('99_hata')
+    l=a('logcat','-d').stdout.decode('utf8','ignore').splitlines()
+    print('\n'.join('GUNLUK '+x for x in l if re.search('FATAL|AndroidRuntime|ANR in|has died|lowmemory|not responding',x))[:6000]);print('GUNLUK odak',a('shell','dumpsys window | grep mCurrentFocus').stdout)
+sys.excepthook=hook
 print(a('install','-r',glob.glob('app/build/outputs/apk/debug/*.apk')[0]).stdout)
 a('logcat','-c')
 a('shell','settings','put','global','hide_error_dialogs','1')

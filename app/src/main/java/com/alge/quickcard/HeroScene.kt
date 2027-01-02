@@ -10,7 +10,6 @@ import android.graphics.Rect
 import android.graphics.Shader
 import android.os.SystemClock
 import android.util.AttributeSet
-import android.view.Choreographer
 import android.view.View
 import androidx.core.content.ContextCompat
 import kotlin.math.exp
@@ -45,12 +44,12 @@ class HeroSceneView @JvmOverloads constructor(
     private val still = context.animationsDisabled()
     private var running = false
 
-    private val ticker = object : Choreographer.FrameCallback {
-        override fun doFrame(frameTimeNanos: Long) {
+    private val ticker = object : Runnable {
+        override fun run() {
             if (!running) return
             // Liste kaydırılıp resim kaybolunca boşuna çizilmez.
             if (alpha > 0f && getGlobalVisibleRect(visible)) invalidate()
-            Choreographer.getInstance().postFrameCallback(this)
+            postDelayed(this, FRAME_MS)
         }
     }
 
@@ -68,8 +67,7 @@ class HeroSceneView @JvmOverloads constructor(
         val next = on && !still
         if (next == running) return
         running = next
-        if (next) Choreographer.getInstance().postFrameCallback(ticker)
-        else Choreographer.getInstance().removeFrameCallback(ticker)
+        if (next) post(ticker) else removeCallbacks(ticker)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -127,6 +125,9 @@ class HeroSceneView @JvmOverloads constructor(
 
     private companion object {
         const val MESH = 32
+
+        /** Hareket ağır olduğu için saniyede 30 kare yeter, pil harcamaz. */
+        const val FRAME_MS = 33L
 
         /** Resmin odak satırı ve bunun görünümde duracağı yükseklik (0..1). */
         const val FOCUS_Y = 0.50f
