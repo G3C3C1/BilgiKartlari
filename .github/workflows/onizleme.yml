@@ -3,7 +3,7 @@ on:
   push:
     branches: [ "claude-onizleme" ]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -29,5 +29,9 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: python3 shots.py
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: "shots-${{ matrix.api }}", path: shots }
+        run: |
+          sudo apt-get install -qq imagemagick >/dev/null; cd shots
+          mogrify -resize 540x -quality 82 -format jpg *.png; rm *.png
+          git init -q; git config user.name onizleme; git config user.email noreply@github.com
+          git add -A; git commit -qm goruntuler
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/claude-goruntu-${{ matrix.api }}
