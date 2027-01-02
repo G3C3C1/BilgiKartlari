@@ -1,223 +1,240 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradient_screen"
-    android:padding="20dp">
+    android:background="@color/bg">
 
-    <TextView
-        android:id="@+id/tvTopicTitle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:textSize="19sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:textColor="@color/text_primary"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+    <com.alge.quickcard.PatternBackgroundView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
-    <Button
-        android:id="@+id/btnShuffle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="10dp"
-        android:text="🔀 Rastgele Karıştır"
-        android:textAllCaps="false"
-        android:textStyle="bold"
-        android:textSize="13sp"
-        android:background="@drawable/bg_button_shuffle"
-        android:stateListAnimator="@null"
-        android:textColor="@color/text_primary"
-        app:layout_constraintTop_toBottomOf="@id/tvTopicTitle"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+    <LinearLayout
+        android:id="@+id/contentRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingTop="6dp"
+        android:paddingBottom="12dp">
 
-    <FrameLayout
-        android:id="@+id/cardContainer"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:background="@drawable/bg_card_front"
-        android:elevation="12dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackground"
-        app:layout_constraintTop_toBottomOf="@id/btnShuffle"
-        app:layout_constraintBottom_toTopOf="@id/layoutMarkButtons"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <TextView
-            android:id="@+id/tvCardText"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="28dp"
-            android:gravity="center"
-            android:textColor="@color/text_primary"
-            android:textSize="21sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvHint"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:padding="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                style="@style/Widget.App.IconButton"
+                android:contentDescription="Geri dön"
+                app:srcCompat="@drawable/ic_back" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="4dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvTopicTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/display"
+                    android:maxLines="2"
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/tvModeTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/body"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnReset"
+                style="@style/Widget.App.IconButton"
+                android:contentDescription="İşaretlemeleri sıfırla"
+                app:srcCompat="@drawable/ic_reset" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progressDeck"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="10dp"
+            android:importantForAccessibility="no"
+            android:progressDrawable="@drawable/progress_deck" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvCounter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/body_bold"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvStatsSummary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/body"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Deste: arkada iki kart, önde çevrilen kart -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="12dp"
+            android:layout_weight="1"
+            android:clipChildren="false">
+
+            <com.alge.quickcard.CardFaceView
+                android:id="@+id/deckBack2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="40dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginEnd="40dp"
+                android:layout_marginBottom="4dp"
+                android:alpha="0.45"
+                android:elevation="1dp" />
+
+            <com.alge.quickcard.CardFaceView
+                android:id="@+id/deckBack1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="30dp"
+                android:layout_marginBottom="14dp"
+                android:alpha="0.75"
+                android:elevation="2dp" />
+
+            <com.alge.quickcard.CardFaceView
+                android:id="@+id/cardContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="20dp"
+                android:layout_marginBottom="24dp"
+                android:clickable="true"
+                android:elevation="8dp"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/tvCardText"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:fontFamily="@font/body_bold"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.08"
+                    android:paddingStart="36dp"
+                    android:paddingTop="62dp"
+                    android:paddingEnd="36dp"
+                    android:paddingBottom="62dp"
+                    android:textSize="26sp"
+                    app:autoSizeMaxTextSize="27sp"
+                    app:autoSizeMinTextSize="11sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform" />
+
+                <TextView
+                    android:id="@+id/tvHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:layout_marginBottom="28dp"
+                    android:fontFamily="@font/body"
+                    android:gravity="center"
+                    android:paddingHorizontal="40dp"
+                    android:textSize="14sp" />
+
+                <ImageButton
+                    android:id="@+id/btnBookmark"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="18dp"
+                    android:layout_marginEnd="18dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:srcCompat="@drawable/ic_bookmark" />
+
+                <com.alge.quickcard.StampView
+                    android:id="@+id/stampView"
+                    android:layout_width="230dp"
+                    android:layout_height="230dp"
+                    android:layout_gravity="center"
+                    android:visibility="invisible" />
+            </com.alge.quickcard.CardFaceView>
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp">
+
+            <Button
+                android:id="@+id/btnMarkUnknown"
+                style="@style/Widget.App.MarkButton"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/bg_button_mark_unknown"
+                android:text="Bilmiyorum"
+                android:textColor="@color/on_unknown" />
+
+            <Button
+                android:id="@+id/btnMarkKnown"
+                style="@style/Widget.App.MarkButton"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_button_mark_known"
+                android:text="Biliyorum"
+                android:textColor="@color/on_known" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Cevabı görmek için karta dokun"
-            android:textColor="#D9FFFFFF"
-            android:textSize="12sp" />
+            android:orientation="horizontal"
+            android:paddingHorizontal="20dp">
 
-    </FrameLayout>
+            <ImageButton
+                android:id="@+id/btnPrev"
+                style="@style/Widget.App.IconButton"
+                android:contentDescription="Önceki kart"
+                app:srcCompat="@drawable/ic_prev" />
 
-    <!-- Biliyorum / Bilmiyorum işaretleme butonları -->
-    <LinearLayout
-        android:id="@+id/layoutMarkButtons"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:orientation="horizontal"
-        android:weightSum="2"
-        app:layout_constraintBottom_toTopOf="@id/layoutStatsRow"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+            <Button
+                android:id="@+id/btnShuffle"
+                style="@style/Widget.App.TextButton"
+                android:layout_marginHorizontal="20dp" />
 
-        <Button
-            android:id="@+id/btnMarkUnknown"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="8dp"
-            android:paddingVertical="12dp"
-            android:text="❌ Bilmiyorum"
-            android:textAllCaps="false"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:background="@drawable/bg_button_mark_unknown"
-            android:stateListAnimator="@null"
-            android:textColor="#F44336" />
-
-        <Button
-            android:id="@+id/btnMarkKnown"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:paddingVertical="12dp"
-            android:text="✅ Biliyorum"
-            android:textAllCaps="false"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:background="@drawable/bg_button_mark_known"
-            android:stateListAnimator="@null"
-            android:textColor="#4CAF50" />
-
+            <ImageButton
+                android:id="@+id/btnNext"
+                style="@style/Widget.App.IconButton"
+                android:contentDescription="Sonraki kart"
+                app:srcCompat="@drawable/ic_next" />
+        </LinearLayout>
     </LinearLayout>
-
-    <!-- Özet + sıfırlama: ✅ 18   ❌ 6   %75   🔄 Sıfırla -->
-    <LinearLayout
-        android:id="@+id/layoutStatsRow"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="18dp"
-        android:orientation="horizontal"
-        android:gravity="center"
-        app:layout_constraintBottom_toTopOf="@id/layoutButtons"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <TextView
-            android:id="@+id/tvStatsSummary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.05"
-            android:textColor="@color/text_secondary" />
-
-        <TextView
-            android:id="@+id/tvBookmark"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:gravity="center"
-            android:text="☆"
-            android:textSize="26sp"
-            android:textColor="@color/accent_orange"
-            android:clickable="true"
-            android:focusable="true"
-            android:contentDescription="Kartı kaydet"
-            android:foreground="?attr/selectableItemBackground" />
-
-        <TextView
-            android:id="@+id/btnResetStats"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:padding="6dp"
-            android:text="🔄 Sıfırla"
-            android:textSize="12sp"
-            android:textColor="@color/text_muted"
-            android:clickable="true"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground" />
-
-    </LinearLayout>
-
-    <!-- Alt gezinme: ← Geri   18 / 140   İleri → -->
-    <LinearLayout
-        android:id="@+id/layoutButtons"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <Button
-            android:id="@+id/btnPrev"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:paddingVertical="14dp"
-            android:text="‹  Geri"
-            android:textAllCaps="false"
-            android:textStyle="bold"
-            android:background="@drawable/bg_button_pill"
-            android:stateListAnimator="@null"
-            android:textColor="@color/text_primary" />
-
-        <TextView
-            android:id="@+id/tvCounter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="12dp"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:textColor="@color/text_secondary" />
-
-        <Button
-            android:id="@+id/btnNext"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:paddingVertical="14dp"
-            android:text="İleri  ›"
-            android:textAllCaps="false"
-            android:textStyle="bold"
-            android:background="@drawable/bg_button_pill"
-            android:stateListAnimator="@null"
-            android:textColor="@color/text_primary" />
-
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

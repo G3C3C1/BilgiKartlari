@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Bilgi Kartları</string>
+    <string name="brand_name">QuickCard</string>
+    <string name="brand_tagline">KPSS Tarih bilgi kartları</string>
 </resources>

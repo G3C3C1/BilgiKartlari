@@ -1,0 +1,27 @@
+# Telefona kurup denemek için imzasız (debug) APK üretir.
+# Actions sekmesinden "Run workflow" ile ya da yeni-arayuz dalına gönderince çalışır.
+name: Test APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "yeni-arayuz" ]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: chmod +x gradlew
+      - run: ./gradlew testDebugUnitTest assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-apk
+          path: app/build/outputs/apk/debug/*.apk
