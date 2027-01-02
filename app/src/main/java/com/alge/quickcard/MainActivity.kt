@@ -16,9 +16,9 @@ import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
 
-    // BURAYI KENDİ BİLGİLERİNLE DEĞİŞTİR
-    private val iletisimEmail = "alge@gmail.com"
-    private val instagramKullaniciAdi = "gececi.yusuf"
+    // İletişim bilgileri res/values/strings.xml içinde; Instagram boş bırakılırsa gösterilmez.
+    private val iletisimEmail by lazy { getString(R.string.contact_email) }
+    private val instagramKullaniciAdi by lazy { getString(R.string.contact_instagram) }
 
     private var selectedMode = "NORMAL" // NORMAL, KNOWN, UNKNOWN, SAVED, DUE
     private var showingParentTopics: String? = null
@@ -198,7 +198,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showContactDialog() {
-        val secenekler = arrayOf("E-posta gönder\n$iletisimEmail", "Instagram'da takip et\n@$instagramKullaniciAdi")
+        val secenekler = buildList {
+            add("E-posta gönder\n$iletisimEmail")
+            if (instagramKullaniciAdi.isNotBlank()) add("Instagram'da takip et\n@$instagramKullaniciAdi")
+        }.toTypedArray()
 
         AlertDialog.Builder(this)
             .setTitle("Bize ulaşın")
